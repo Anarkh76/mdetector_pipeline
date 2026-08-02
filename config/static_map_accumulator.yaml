@@ -1,0 +1,25 @@
+# Phase 3: M-detector static-point voxel accumulation.
+# Values are deliberately conservative for the 722_E1 baseline bag.
+
+static_map_accumulator:
+  ros__parameters:
+    input_static_topic: "/m_detector/std_points"
+    output_map_topic: "/m_detector/clean_static_map"
+    map_frame: "camera_init"
+
+    # Output resolution. M-detector already downsamples std_points at 0.10 m.
+    voxel_size: 0.15
+
+    # A key is counted at most once per incoming PointCloud2 message.
+    min_static_observations: 3
+
+    # Full-map publication is intentionally 0.5 Hz. At ~1.5 million points a
+    # single DDS publication can take 1.5-2.5 s; 1 Hz starves input callbacks.
+    # TRANSIENT_LOCAL QoS still gives a newly opened RViz the latest map.
+    publish_rate: 0.5
+    stats_period: 5.0
+
+    # Hard caps prevent unbounded Python memory growth.
+    max_voxels: 3000000
+    max_points: 3000000
+    enabled: true

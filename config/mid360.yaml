@@ -1,0 +1,79 @@
+# FAST-LIO2 mapping config for M1 robot (Orin NX, MID-360)
+# Tuned for faster motion: higher speed, sharper turns
+# Based on L1W config with M1-specific extrinsic and motion-adapted parameters
+
+/**:
+    ros__parameters:
+        feature_extract_enable: false
+        point_filter_num: 3
+        max_iteration: 4
+        filter_size_surf: 0.5
+        filter_size_map: 0.5
+        cube_side_length: 1000.0
+        runtime_pos_log_enable: false
+        map_file_path: "/tmp/map_building.pcd"
+
+        common:
+            lid_topic:  "/livox/lidar"
+            imu_topic:  "/livox/imu"
+            time_sync_en: true         # Mid360 PTP sync may drift; enable internal time alignment
+            time_offset_lidar_to_imu: 0.0
+
+        preprocess:
+            lidar_type: 1
+            scan_line:  4
+            blind: 0.01
+            timestamp_unit: 3
+            scan_rate: 10
+
+        mapping:
+            acc_cov: 0.3
+            gyr_cov: 0.1
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree:    360.0
+            det_range:     50.0
+            icp_max_match_dist: 4.0
+            extrinsic_est_en:  false
+            gravity_init: [ 0.0, 0.0, 0.0 ]
+
+            ## M1 extrinsic: LiDAR mounted on top front of M1 robot dog
+            extrinsic_T: [ 0.37651, 0.0, 0.13095 ]
+            extrinsic_R: [ 0.9659258, 0.0, 0.2588190,   # R_y(+15deg)
+                           0.0, 1.0, 0.0,
+                          -0.2588190, 0.0, 0.9659258 ]
+
+        publish:
+            path_en: true
+            effect_map_en: false
+            map_en: true
+            scan_publish_en:  true
+            dense_publish_en: false
+            scan_bodyframe_pub_en: true
+
+        pcd_save:
+            pcd_save_en: true
+            interval: -1
+
+        ## M-detector dynamic point filter
+        ## Occlusion-based moving event detection, embedded in map_incremental().
+        ## Reference: HKU MARS M-detector (Nature Communications 2023)
+        ## Disable: set mdetector.enabled = false
+        mdetector:
+            enabled: true
+            depth_threshold: 0.15
+            enter_min: 0.15
+            enter_max: 0.1
+            occluded_map_thr: 1
+            max_depth_maps: 5
+            depth_map_dur: 0.3
+            hor_resolution: 0.025
+            ver_resolution: 0.04
+            fov_up: 52.0
+            fov_down: -7.0
+            map_cons_hor_dis: 0.3
+            map_cons_ver_dis: 0.6
+            map_cons_hor_thr: 0.05
+            map_cons_ver_thr: 0.05
+            blind_dis: 0.3
+            max_range: 80.0

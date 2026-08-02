@@ -1,0 +1,6 @@
+[submodule "src/fast_lio"]
+	path = src/fast_lio
+	url = https://github.com/Ericsii/FAST_LIO_ROS2.git
+[submodule "src/m_detector"]
+	path = src/m_detector
+	url = https://github.com/BreCaspian/M-Detector-ROS2.git
